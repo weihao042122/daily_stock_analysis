@@ -1,0 +1,22 @@
+name: Cleanup Workflow Runs
+
+on:
+  workflow_dispatch: # 支持手动触发
+
+permissions:
+  actions: write   # 删除 workflow run 需要
+  contents: read   # 读取仓库内容需要
+
+jobs:
+  delete-runs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old workflow runs
+        uses: Mattraks/delete-workflow-runs@v2
+        with:
+          token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          retain_days: 30              # 删除 30 天前的运行记录
+          keep_minimum_runs: 6         # 每个工作流至少保留 6 次运行
+          # delete_workflow_pattern: 'build|deploy' # 可选：只清理名称/文件名包含 build 或 deploy 的工作流
+          # dry_run: true                # 可选：先设为 true 预览将被删除的内容，确认后再改为 false
